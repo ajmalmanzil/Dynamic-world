@@ -72,6 +72,26 @@ struct SettingsView: View {
                 }
             }
 
+            Section {
+                DatePicker("Write the sheet at", selection: dayEndBinding, displayedComponents: .hourAndMinute)
+                Stepper("Count as away after \(settings.idleMinutes) min idle",
+                        value: $settings.idleMinutes, in: 1...30)
+                HStack {
+                    VStack(alignment: .leading) {
+                        Text("Saved to")
+                        Text(settings.workSheetFolder.appendingPathComponent("Work Hours.xlsx").path
+                            .replacingOccurrences(of: NSHomeDirectory(), with: "~"))
+                            .font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                    }
+                    Spacer()
+                    Button("Change…", action: chooseFolder)
+                }
+            } header: {
+                Text("Work timer")
+            } footer: {
+                Text("Counts while you use the Mac. Locking, sleep or no input for the idle time pauses it, and the idle minutes aren't counted.")
+            }
+
             Section("General") {
                 Toggle("Show on external displays", isOn: $settings.showOnExternalDisplays)
                 Toggle("Launch at login", isOn: Binding(get: { settings.launchAtLogin },
@@ -83,5 +103,27 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         .frame(width: 460, height: 640)
+    }
+
+    /// Minutes-after-midnight setting shown as a time picker.
+    private var dayEndBinding: Binding<Date> {
+        Binding(
+            get: {
+                Calendar.current.startOfDay(for: Date()).addingTimeInterval(TimeInterval(settings.workDayEndMinutes * 60))
+            },
+            set: { date in
+                let c = Calendar.current.dateComponents([.hour, .minute], from: date)
+                settings.workDayEndMinutes = (c.hour ?? 18) * 60 + (c.minute ?? 0)
+            })
+    }
+
+    private func chooseFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = true
+        panel.directoryURL = settings.workSheetFolder
+        panel.prompt = "Use Folder"
+        if panel.runModal() == .OK, let url = panel.url { settings.workSheetFolder = url }
     }
 }

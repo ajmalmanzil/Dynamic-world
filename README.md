@@ -1,10 +1,12 @@
 # Dynamic Island for Mac
 
-A notch app for the MacBook Pro: hover over the notch and it expands into a small black island with three tabs.
+A notch app for the MacBook Pro: hover over the notch and it expands into a small black island with tabs you can switch on and off in Settings.
 
 - **World Clock**: a dot-matrix 24-hour clock with your Mac's local time, plus up to 3 cities (New Delhi by default), each row showing the place on the left and its time on the right, all in dots.
 - **Todo**: a quick local todo list, saved in `~/Library/Application Support/DynamicIsland/todos.json`.
 - **Meetings**: the rest of today's meetings from Apple Calendar, with a countdown and a Join button for Zoom/Meet/Teams links.
+- **Screenshots**: today's 5 newest screenshots, dragged out as copies (the original stays put).
+- **Work Timer**: tracks work time automatically (pauses on lock, sleep, or idle) and writes `~/Documents/Dynamic Island/Work Hours.xlsx` at the end-of-day time (18:00 by default): one row per date with start, finish, hours worked and breaks.
 
 Settings (cities, dot color, launch at login) are in the menu bar capsule icon or the gear in the island.
 
@@ -46,4 +48,4 @@ The unit tests cover `IslandCore`: time zone offsets (including half-hour and DS
 
 ## Credits
 
-Tab and toolbar icons are from the [Streamline](https://www.streamlinehq.com) "Sharp" free set (watch-square-time, bullet-list, calendar-mark, arrow-reload-horizontal-2, cog), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Stroke width was reduced from 1.5 to 1.25.
+Tab and toolbar icons are from the [Streamline](https://www.streamlinehq.com) "Sharp" free set (watch-square-time, bullet-list, calendar-mark, arrow-reload-horizontal-2, cog, hourglass), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Stroke width was reduced from 1.5 to 1.25.

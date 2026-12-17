@@ -34,6 +34,7 @@ struct IslandView: View {
     @ObservedObject var todos: TodoStore
     @ObservedObject var calendar: CalendarService
     @ObservedObject var screenshots: ScreenshotStore
+    @ObservedObject var workTimer: WorkTimer
     @State private var refreshSpin: Double = 0
 
     var body: some View {
@@ -64,6 +65,7 @@ struct IslandView: View {
                 case .todo: TodoTab(model: model, todos: todos)
                 case .meetings: MeetingsTab(calendar: calendar)
                 case .screenshots: ScreenshotsTab(model: model, store: screenshots)
+                case .timer: TimerTab(timer: workTimer, settings: settings)
                 }
             }
             .padding(.horizontal, 14)
@@ -119,7 +121,7 @@ struct IslandView: View {
         let color = settings.dotColor.color
         return StreamlineIconView(icon: icon, size: 15)
             .foregroundStyle(selected ? color : color.opacity(0.4))
-            .frame(width: 28, height: 24)
+            .frame(width: 26, height: 24)
             .overlay(alignment: .bottom) {
                 Rectangle().fill(color).frame(width: 12, height: 1).opacity(selected ? 1 : 0)
             }

@@ -9,6 +9,7 @@ struct IslandServices {
     let todos: TodoStore
     let calendar: CalendarService
     let screenshots: ScreenshotStore
+    let workTimer: WorkTimer
 }
 
 /// One island on one screen: its panel, open/closed state, hover zone and close timer.
@@ -29,7 +30,8 @@ final class IslandController {
         self.services = services
         self.pinExpanded = pinExpanded
         panel = NotchPanel(rootView: IslandView(model: model, settings: services.settings, todos: services.todos,
-                                                calendar: services.calendar, screenshots: services.screenshots))
+                                                calendar: services.calendar, screenshots: services.screenshots,
+                                                workTimer: services.workTimer))
         model.openSettings = openSettings
         if let initialTab, services.settings.isEnabled(initialTab) { model.tab = initialTab }
 

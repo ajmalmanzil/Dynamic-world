@@ -24,19 +24,27 @@ final class SettingsStore: ObservableObject {
     @Published var cities: [City] { didSet { saveCities() } }
     @Published var dotColor: DotColor { didSet { defaults.set(dotColor.rawValue, forKey: Keys.dotColor) } }
     /// Features shown in the island. Turning one off hides its tab and stops its background work.
+    /// Saved as the *disabled* set, so features added in later versions start switched on.
     @Published private(set) var enabledTabs: Set<IslandTab> {
-        didSet { defaults.set(enabledTabs.map(\.rawValue), forKey: Keys.enabledTabs) }
+        didSet { defaults.set(Set(IslandTab.allCases).subtracting(enabledTabs).map(\.rawValue), forKey: Keys.disabledTabs) }
     }
     /// Show an island on every connected display, not just the built-in one.
     @Published var showOnExternalDisplays: Bool {
         didSet { defaults.set(showOnExternalDisplays, forKey: Keys.showOnExternalDisplays) }
     }
+    /// Work timer: time of day (minutes after midnight) when the day's sheet is written.
+    @Published var workDayEndMinutes: Int { didSet { defaults.set(workDayEndMinutes, forKey: Keys.workDayEnd) } }
+    /// Work timer: minutes without keyboard/mouse input before you count as away.
+    @Published var idleMinutes: Int { didSet { defaults.set(idleMinutes, forKey: Keys.idleMinutes) } }
+    /// Work timer: folder that holds "Work Hours.xlsx".
+    @Published var workSheetFolder: URL { didSet { defaults.set(workSheetFolder.path, forKey: Keys.workSheetFolder) } }
     @Published private(set) var launchAtLogin = SMAppService.mainApp.status == .enabled
     @Published private(set) var launchAtLoginError: String?
 
     private let defaults: UserDefaults
     private enum Keys {
-        static let cities = "cities", dotColor = "dotColor", enabledTabs = "enabledTabs"
+        static let cities = "cities", dotColor = "dotColor", enabledTabs = "enabledTabs", disabledTabs = "disabledTabs"
+        static let workDayEnd = "workDayEndMinutes", idleMinutes = "idleMinutes", workSheetFolder = "workSheetFolder"
         static let showOnExternalDisplays = "showOnExternalDisplays"
     }
 
@@ -49,9 +57,24 @@ final class SettingsStore: ObservableObject {
             cities = [.newDelhi]
         }
         dotColor = DotColor(rawValue: defaults.string(forKey: Keys.dotColor) ?? "") ?? .white
-        let savedTabs = (defaults.stringArray(forKey: Keys.enabledTabs) ?? []).compactMap(IslandTab.init(rawValue:))
-        enabledTabs = savedTabs.isEmpty ? Set(IslandTab.allCases) : Set(savedTabs)
+        let disabled: Set<IslandTab>
+        if let saved = defaults.stringArray(forKey: Keys.disabledTabs) {
+            disabled = Set(saved.compactMap(IslandTab.init(rawValue:)))
+        } else if let oldEnabled = defaults.stringArray(forKey: Keys.enabledTabs) {
+            // Older versions saved the enabled set of these four features.
+            let known: Set<IslandTab> = [.clock, .todo, .meetings, .screenshots]
+            disabled = known.subtracting(oldEnabled.compactMap(IslandTab.init(rawValue:)))
+        } else {
+            disabled = []
+        }
+        let enabled = Set(IslandTab.allCases).subtracting(disabled)
+        enabledTabs = enabled.isEmpty ? Set(IslandTab.allCases) : enabled
         showOnExternalDisplays = defaults.object(forKey: Keys.showOnExternalDisplays) as? Bool ?? true
+        workDayEndMinutes = defaults.object(forKey: Keys.workDayEnd) as? Int ?? 18 * 60
+        idleMinutes = defaults.object(forKey: Keys.idleMinutes) as? Int ?? 5
+        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        workSheetFolder = defaults.string(forKey: Keys.workSheetFolder).map { URL(fileURLWithPath: $0, isDirectory: true) }
+            ?? documents.appendingPathComponent("Dynamic Island", isDirectory: true)
     }
 
     /// Enabled features in tab-bar order.

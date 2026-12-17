@@ -2,7 +2,7 @@ import IslandCore
 import SwiftUI
 
 enum IslandTab: String, CaseIterable, Identifiable {
-    case clock, todo, meetings, screenshots
+    case clock, todo, meetings, screenshots, timer
     var id: String { rawValue }
 
     var title: String {
@@ -11,6 +11,7 @@ enum IslandTab: String, CaseIterable, Identifiable {
         case .todo: return "Todo"
         case .meetings: return "Meetings"
         case .screenshots: return "Screenshots"
+        case .timer: return "Work Timer"
         }
     }
 
@@ -20,6 +21,7 @@ enum IslandTab: String, CaseIterable, Identifiable {
         case .todo: return .todo
         case .meetings: return .calendar
         case .screenshots: return .screenshots
+        case .timer: return .timer
         }
     }
 }
@@ -37,7 +39,7 @@ final class IslandModel: ObservableObject {
 
     /// Width of the concave "flare" where the island meets the top of the screen.
     static let topRadius: CGFloat = 8
-    static let expandedWidth: CGFloat = 480
+    static let expandedWidth: CGFloat = 520
     /// Largest size any tab uses; the panel is sized to fit it.
     static let maxExpandedSize = CGSize(width: expandedWidth, height: 240)
 
@@ -52,6 +54,8 @@ final class IslandModel: ObservableObject {
         case .todo, .meetings: return Self.maxExpandedSize
         case .screenshots:
             return CGSize(width: Self.expandedWidth, height: notchSize.height + 8 + ScreenshotsTab.contentHeight + 14)
+        case .timer:
+            return CGSize(width: Self.expandedWidth, height: notchSize.height + 8 + TimerTab.contentHeight + 14)
         }
     }
 

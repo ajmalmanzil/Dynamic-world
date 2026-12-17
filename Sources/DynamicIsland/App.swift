@@ -20,6 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let todos = TodoStore(fileURL: TodoStore.defaultFileURL)
     private let calendar = CalendarService()
     private let screenshots = ScreenshotStore()
+    private lazy var workTimer = WorkTimer(settings: settings)
 
     /// One island per screen, keyed by display ID.
     private var islands: [CGDirectDisplayID: IslandController] = [:]
@@ -37,6 +38,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        _ = workTimer // start tracking right away
         settings.$enabledTabs
             .sink { [weak self] enabled in
                 if !enabled.contains(.screenshots) { self?.screenshots.stop() }
@@ -67,6 +69,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                                object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.syncIslands() }
         }
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        workTimer.shutdown()
     }
 
     // MARK: Screens
@@ -104,7 +110,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private var services: IslandServices {
-        IslandServices(settings: settings, todos: todos, calendar: calendar, screenshots: screenshots)
+        IslandServices(settings: settings, todos: todos, calendar: calendar, screenshots: screenshots,
+                       workTimer: workTimer)
     }
 
     // MARK: Menu bar & Settings

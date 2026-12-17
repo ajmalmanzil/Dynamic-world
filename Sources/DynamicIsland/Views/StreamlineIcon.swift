@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Icons from Streamline (https://www.streamlinehq.com), CC BY 4.0: the "Sharp" free set, plus
+/// Icons from Streamline (https://www.streamlinehq.com), CC BY 4.0: the "Sharp" free set (incl. hourglass), plus
 /// "crop-selection" from the core set with its rounded corners squared off. Strokes thinned to 1.25 (on 24px).
 enum StreamlineIcon: String, CaseIterable {
     case clock = "watch-square-time"
@@ -10,6 +10,7 @@ enum StreamlineIcon: String, CaseIterable {
     case refresh = "arrow-reload-horizontal-2"
     case settings = "cog"
     case screenshots = "crop-selection"
+    case timer = "hourglass"
 
     static let strokeWidth = 1.25
 
@@ -33,6 +34,8 @@ enum StreamlineIcon: String, CaseIterable {
                     "M14.5 2h-5v2.398a8 8 0 0 0-2.831 1.637l-2.08-1.2l-2.5 4.33l2.078 1.2a8 8 0 0 0 0 3.27l-2.077 1.2l2.5 4.33l2.079-1.2a8 8 0 0 0 2.83 1.637V22h5v-2.398a8 8 0 0 0 2.832-1.637l2.08 1.2l2.5-4.33l-2.078-1.2a8 8 0 0 0 0-3.27l2.077-1.2l-2.5-4.33l-2.079 1.2A8 8 0 0 0 14.5 4.398z"]
         case .screenshots:
             return ["M6.5 3.5h4v4", "M3.5.5v10h10m-10-7h-3m10 7v3"]
+        case .timer:
+            return ["M3 2h18M3 22h18M6 8V2h12v6l-4 4l4 4v6H6v-6l4-4zm4 4h4"]
         }
     }
 
