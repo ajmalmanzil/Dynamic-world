@@ -21,9 +21,10 @@ struct TimerTab: View {
                             .font(.system(size: 11)).opacity(0.55)
                     }
                     Spacer(minLength: 0)
-                    VStack(alignment: .trailing, spacing: 4) {
+                    HStack(alignment: .center, spacing: 8) {
+                        RecordingDot(isRecording: timer.status == .tracking)
                         DotMatrixText(text: Self.hoursMinutes(timer.workedToday(now: context.date)),
-                                      color: settings.dotColor.color)
+                                      color: settings.dotColor.color, dot: 3, spacing: 1.5)
                     }
                 }
                 .frame(height: ClockTab.mainClockHeight)
@@ -75,5 +76,25 @@ struct TimerTab: View {
 
     static func clock(minutes: Int) -> String {
         String(format: "%02d:%02d", minutes / 60, minutes % 60)
+    }
+}
+
+/// Small green dot that softly pulses while time is being recorded; dims when paused.
+private struct RecordingDot: View {
+    var isRecording: Bool
+    @State private var pulse = false
+
+    var body: some View {
+        Circle()
+            .fill(isRecording ? Color.green : Color.gray.opacity(0.5))
+            .frame(width: 6, height: 6)
+            .shadow(color: isRecording ? .green.opacity(0.8) : .clear, radius: 3)
+            .opacity(isRecording && pulse ? 0.35 : 1)
+            .animation(isRecording ? .easeInOut(duration: 0.9).repeatForever(autoreverses: true) : .default,
+                       value: pulse)
+            .onAppear { pulse = isRecording }
+            .onChange(of: isRecording) { _, on in pulse = on }
+            .help(isRecording ? "Recording" : "Paused")
+            .accessibilityLabel(isRecording ? "Recording" : "Paused")
     }
 }
